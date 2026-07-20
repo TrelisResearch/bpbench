@@ -1,8 +1,9 @@
 # pretrain-bpb (public)
 
 How we estimate the **pretraining quality of frontier models** with zero-CoT
-tests — bits-per-byte (BPB) on contamination-free, post-cutoff text and code —
-plus the builders for the public data slices.
+tests — bits-per-byte (BPB) on contamination-free, post-cutoff **prose** —
+plus the builders for the public data slices. (A code axis was attempted and
+**parked** — clean fresh code is Western-systems-biased; see [DATASETS.md](DATASETS.md).)
 
 Results and writeup: **https://research.trelis.com/fresh-bpb**
 
@@ -39,8 +40,9 @@ BPB on fresh data tracks downstream benchmark performance roughly linearly.
 Two problems: *leakage* (seen in training — solved by post-cutoff windows) and
 *synthetic pollution* (fresh text that was itself AI-written). We address both
 by **provenance, not detection** — sources whose generating process is human by
-construction. Public slices: US Congressional Record, UK Hansard, and Gentoo
-commits (a project with a full AI-contribution ban). Details:
+construction. Headline prose slices: US Congressional Record and UK Hansard. A
+Gentoo-commits code slice (`code_commits.py`) is included for reproducibility but
+**parked** from the headline analysis (selection bias). Details:
 [DATASETS.md](DATASETS.md).
 
 ## Layout

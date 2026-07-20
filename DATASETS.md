@@ -21,11 +21,17 @@ reproduce without the eval set becoming a live target.
 | `code_gentoo` | Gentoo commits | GitHub (repo licensing) | Full AI-contribution ban (council 6-0, Apr 2024), in force | `data/code_commits.py` |
 
 Speech is the register most resistant to human prose drifting toward LLM style;
-note that transcripts get light human copy-editing. The code slice skews toward
-ebuild/shell/systems code and is smaller in volume than the text slices.
+note that transcripts get light human copy-editing.
 
-For code, provenance means an explicit AI-contribution ban — post-hoc detection
-of AI code does not generalize (ICSE 2025). Gentoo's ban is our public anchor.
+**Code is currently parked (experimental).** Proving code is human-written needs
+provenance — post-hoc AI-code detection does not generalize (ICSE 2025) — but the
+only projects with enforceable AI-contribution bans are Western systems repos
+(Gentoo, NetBSD; QEMU relaxed its ban mid-2026). That is a selection bias we
+cannot filter away (clean fresh code is disproportionately Western systems C), and
+the available fresh diffs skew to trivial edits (version bumps, one-line fixes)
+that compress formulaically. We keep the `code_gentoo` builder and dataset for
+reproducibility but do **not** report code in the headline analysis until a
+cleaner, less biased source exists.
 
 ## Private slices
 
