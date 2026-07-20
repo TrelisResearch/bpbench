@@ -1,0 +1,6 @@
+tmp/
+.env
+__pycache__/
+.venv/
+data/slices/
+results/
