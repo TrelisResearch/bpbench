@@ -7,7 +7,7 @@ plus the builders for the public data slices.
 Results and writeup: **https://research.trelis.com/fresh-bpb**
 
 This repo is the method + public data builders only. It does not include
-held-out canary slices or per-run result dumps.
+the private held-out slices or per-run result dumps.
 
 ## Why BPB, not perplexity
 

@@ -27,14 +27,14 @@ ebuild/shell/systems code and is smaller in volume than the text slices.
 For code, provenance means an explicit AI-contribution ban — post-hoc detection
 of AI code does not generalize (ICSE 2025). Gentoo's ban is our public anchor.
 
-## Held-out canary slices
+## Private slices
 
-Alongside the public slices, the study scores a small number of **undisclosed**
-held-out slices from other human-by-construction sources. Their scores may be
-reported, but the sources are not named and their builders are not in this
-repo. They act as canaries: a model whose gap between disclosed and undisclosed
-domains widens across releases is flagging domain gaming of the public sources.
-We advertise that canaries exist; we never name them.
+Alongside the public slices, the study scores a small number of **private**
+slices from other human-by-construction sources. Their scores may be reported,
+but the sources are not named and their builders are not in this repo. They
+guard against benchmark gaming: a model whose gap between the public and
+private slices widens across releases is a signal the public sources are being
+gamed.
 
 ## Positioning
 
