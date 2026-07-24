@@ -1,73 +1,81 @@
-# BPBench (public)
+# BPBench
 
-**BPBench** measures the **pretraining quality of LLMs** by how well they compress
-**fresh, provably human-written, post-cutoff text** — exact **bits-per-byte (BPB)**.
-An LLM is a compressor: the better it models language, the fewer bits it needs to
-encode text it has never seen. This repo holds the method (the BPB scorer) and the
-builders for the public data slices.
+**BPBench** measures how well LLMs compress **fresh, provably human-written text** published
+after each model's training cutoff — exact **bits-per-byte (BPB)**. A pre-trained LLM is a
+compressor: the better it models language, the fewer bits it needs to encode text it has never
+seen. Nothing memorized, nothing gamed.
 
-Leaderboard and writeup: **https://research.trelis.com/fresh-bpb**
+Leaderboard and writeup: **https://research.trelis.com/bpbench**
 
-Method + public data builders only — no private held-out slices, no per-run result dumps.
+This repo contains everything needed to replicate: the public slice builders, the exact-BPB
+scorer, all three sampling estimators, the audit tooling, and our estimator outputs. (Our third
+test slice is private/held-out to catch future benchmark gaming — the pipeline runs on the two
+public slices out of the box; add your own third via `EXTRA_SLICE=<name>`.)
 
 ## Why BPB, not perplexity
 
-Perplexity is per-token, so it's confounded by tokenizer choice. **Bits-per-byte**
-normalizes by UTF-8 byte length, making models with different tokenizers comparable:
+Perplexity is per-token, so it's confounded by tokenizer choice. **Bits-per-byte** normalizes
+by UTF-8 byte length, making models with different tokenizers comparable:
 
 ```
-BPB = (sum of token cross-entropies in bits) / (UTF-8 bytes of text)
+BPB = (sum of token cross-entropies in bits) / (UTF-8 bytes of the raw text)
 ```
 
-Precedent: *Compression Represents Intelligence Linearly* (Huang et al., 2024) —
-BPB on fresh data tracks downstream benchmark performance roughly linearly.
+Count bytes from the **raw text**, never from decoded token strings (SentencePiece markers
+inflate them). Precedent: *Compression Represents Intelligence Linearly* (Huang et al., 2024).
 
-BPB is a **loose** measure: it scores the *deployed checkpoint*, and post-training
-shifts it (e.g. Llama-3-8B base 0.624 → instruct 0.712 on fresh Hansard, +0.09 —
-larger than the whole frontier spread). So we report **tiers, not fine rankings**.
-
-## What BPBench can (and can't) measure
-
-- **Open weights + logprob-exposing APIs** — **exact** BPB via a completions endpoint
-  with `echo=true` + `logprobs` (teacher-forcing through the API; input-token pricing
-  only). Use one provider per study and record it — served quantization shifts BPB.
-  `bpb/score.py`.
-- **Closed models** (Anthropic exposes no logprobs, OpenAI only for generated tokens,
-  reasoning models block them) — **out of scope, and that's a finding.** Exact BPB
-  needs the per-token probabilities they don't return. We explored logprob-free
-  estimators (sampling the model; asking it for its own next-word distribution) and
-  found they **fall short**: what you observe is the API's sampling distribution, not
-  the model's true one — biased high by a model-dependent amount that no single setting
-  corrects. Written up as a negative result; the estimator code is not shipped here.
-
-## Contamination-free data
-
-Two problems: *leakage* (seen in training — solved by post-cutoff windows) and
-*synthetic pollution* (fresh text that was itself AI-written). We address both by
-**provenance, not detection** — sources whose generating process is human by
-construction. Headline prose slices: US Congressional Record and UK Hansard. A
-Gentoo-commits code slice (`code_commits.py`) is included for reproducibility but
-**parked** from the headline analysis (selection bias). Details: [DATASETS.md](DATASETS.md).
+BPB scores the *deployed checkpoint*; post-training tends to raise it. Read **tiers, not fine
+rankings**.
 
 ## Layout
 
 ```
-data/   congressional.py · hansard.py · code_commits.py · make_manifest.py
-bpb/    score.py   — exact BPB via echo+logprobs (open weights + logprob-exposing APIs)
+data/       congressional.py · hansard.py · make_manifest.py   (public slice builders)
+bpb/        score.py          — exact BPB via echo+logprobs (open weights / logprob APIs)
+estimator/  sample_open.py    — completions + plain-chat sampled estimates (n=32, 3 pos/doc)
+            sample_echo.py    — echo-chat estimate (explicit-quote protocol, min-16 rule)
+            sample_closed.py  — chat estimate via OpenRouter w/ reasoning telemetry + cost cap
+            leak_audit.py     — reasoning-rate + in-content leak audit per model/channel
+            hf_score.py       — transformers teacher-forcing scorer (BOS-explicit; for models
+                                vLLM mis-serves)
+            tinker_inkling.py / tinker_inkling_estimate.py — Inkling via Tinker (see PROVIDERS.md)
+analysis/   plot_channels.py · plot_echo_scatter.py · plot_outliers.py
+results/    estimator/ — our sampled-estimate outputs per model (comp/chat/echo + CIs)
+PROVIDERS.md — the full method + QA rules (adherence bands, floor rule, telemetry, gotchas)
 ```
 
-Built slices go to `data/slices/`; run outputs are git-ignored.
+## The estimators, in one paragraph each
+
+- **Completions**: resample the next token (n=32) on the raw string, no chat template; the
+  match rate estimates the probability. Tracks true BPB on frontier models. Hard limit: a
+  **6-bit floor** (an unseen word can only be scored as ~1/64), so the hard-word tail is
+  invisible and weak models read better than they are.
+- **Plain chat**: text in the user turn, ask for the next word. Doesn't work: the first
+  assistant token carries reply-starting probability mass (+~2.7 bits/word measured
+  token-exactly), and the bias is model-dependent (an RLHF fingerprint).
+- **Echo chat**: append `Begin exactly with: "<last 8 words>"` and extract the word after the
+  echo. Wording matters: quoting the exact string gets 92–100% compliance vs ~2% without.
+  Restores the conditional (verified in logprobs); bias becomes near-uniform but the method
+  remains noisy — we did not consider it reliable enough to place closed models.
+
+Reasoning must be off AND verified (API telemetry); echo adherence measured per model; a
+position counts only if ≥16/32 samples adhere. Full rules in `PROVIDERS.md`.
 
 ## Reproducing
 
 ```bash
 uv sync
 
-# build public slices
+# build the public slices
 uv run data/congressional.py && uv run data/hansard.py && uv run data/make_manifest.py
 
-# exact BPB — needs FIREWORKS_API_KEY in .env
+# exact BPB (needs FIREWORKS_API_KEY in .env)
 uv run bpb/score.py
+
+# sampled estimators (FIREWORKS_API_KEY / OPENROUTER_API_KEY)
+uv run estimator/sample_open.py
+uv run estimator/sample_echo.py
+uv run estimator/sample_closed.py
 ```
 
-API keys are read from a local `.env`; none are committed.
+API keys load from a local `.env`; none are committed.
