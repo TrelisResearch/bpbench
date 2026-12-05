@@ -33,8 +33,8 @@ https://research.trelis.com/bpbench/#dec2026
 ![Lead over GLM-5.2 by corpus](results/charts_2026-11/lead_by_corpus_no_gentoo.png)
 
 Caveats: one open model family; "same size" drifts from 7.6B to 9.7B parameters; the public
-code repositories contain AI-assisted commits (4% to 92% carry an AI-assistance tag, a lower
-bound); newer models have seen a more recent snapshot of these well-known repositories. Gentoo
+code repositories contain AI-assisted commits (under 1% to 92% carry an AI-assistance tag, a
+lower bound); newer models have seen a more recent snapshot of these well-known repositories. Gentoo
 package recipes were scored too and are left out of the headline figures because most of those
 commits are one-line changes or near-copies of an earlier file (gains there are larger still);
 the with-Gentoo charts are in `results/charts_2026-11/` alongside the others.
@@ -154,4 +154,9 @@ API keys load from a local `.env`; none are committed.
   text, and keeps per-document scores for bootstrap intervals. Removed the claim "Nothing
   memorized, nothing gamed". The July estimator outputs referred to in earlier versions of
   this README were never committed (`results/` was git-ignored); that line has been corrected.
+- **5 December 2026, later the same day** — Review fixes. Corrected the stated range of
+  AI-tagged commits (under 1% to 92%, was "4% to 92%"; the per-repository figures were already
+  right). The AI-tag rule now matches tool identities rather than substrings; counts are
+  unchanged. Builders refuse a new date window without `--tag`, the pod watchdog survives
+  network errors, and the chain runner no longer reads a failed GPU query as a free GPU.
 - **24 July 2026** — BPBench v1: leaderboard, estimator study, public slice builders.

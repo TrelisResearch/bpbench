@@ -314,6 +314,8 @@ def _apply_window() -> None:
     ap.add_argument("--end", default=None)
     ap.add_argument("--tag", default="2026-07")
     a = ap.parse_args()
+    if (a.start or a.end) and a.tag == "2026-07":
+        ap.error("--start/--end need an explicit --tag, or the July 2026 slice would be overwritten")
     if a.start:
         WINDOW_START = date.fromisoformat(a.start)
         SHALLOW_SINCE = (WINDOW_START - timedelta(days=6)).isoformat()

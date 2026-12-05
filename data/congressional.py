@@ -616,6 +616,8 @@ def _parse_window():
     ap.add_argument("--end", default=None, help="YYYY-MM-DD inclusive")
     ap.add_argument("--tag", default="2026-07", help="slice filename suffix")
     a = ap.parse_args()
+    if (a.start or a.end) and a.tag == "2026-07":
+        ap.error("--start/--end need an explicit --tag, or the July 2026 slice would be overwritten")
     return (Date.fromisoformat(a.start) if a.start else None,
             Date.fromisoformat(a.end) if a.end else None, a.tag)
 

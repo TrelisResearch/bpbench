@@ -43,6 +43,8 @@ def call(method, path, body=None):
             return r.status, (json.loads(raw) if raw.strip() else None)
     except urllib.error.HTTPError as e:
         return e.code, e.read().decode()[:2000]
+    except (urllib.error.URLError, OSError) as e:  # DNS failure, reset, timeout
+        return 0, f"network error: {e}"
 
 
 def pod_line(p):
@@ -95,8 +97,9 @@ elif a.watch:
             print(f"[watch] pod gone (HTTP {s}) — done", flush=True)
             break
         if time.time() - t0 > limit:
+            # keep looping: the next pass confirms the pod is gone, or tries again
             print(f"[watch] hard timeout — terminating: {call('DELETE', f'/pods/{pod}')}", flush=True)
-            break
+            continue
         print(f"[watch] {int(time.time() - t0)}s status={isinstance(r, dict) and r.get('status')}", flush=True)
 elif a.launch:
     hf = os.environ["HF_TOKEN"]
