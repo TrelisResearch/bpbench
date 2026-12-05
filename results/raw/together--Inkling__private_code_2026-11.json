@@ -1,0 +1,13 @@
+{
+ "model": "together--Inkling",
+ "slice": "private_code_2026-11",
+ "bpb": 0.3976505983341994,
+ "total_bits": 379188.87400533754,
+ "total_bytes": 953573,
+ "total_tokens": 344156,
+ "n_docs": 247,
+ "chunks_scored": 270,
+ "chunks_failed": 0,
+ "provider": "together",
+ "scored_at": "2026-12-05"
+}

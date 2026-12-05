@@ -1,0 +1,13 @@
+{
+ "model": "qwen4-max",
+ "slice": "private_prose_2026-11",
+ "bpb": 0.6892799946480881,
+ "total_bits": 63015.35567071751,
+ "total_bytes": 91422,
+ "total_tokens": 19444,
+ "n_docs": 37,
+ "chunks_scored": 38,
+ "chunks_failed": 0,
+ "provider": "fireworks",
+ "scored_at": "2026-12-05"
+}

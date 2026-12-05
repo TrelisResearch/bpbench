@@ -33,6 +33,36 @@ that compress formulaically. We keep the `code_gentoo` builder and dataset for
 reproducibility but do **not** report code in the headline analysis until a
 cleaner, less biased source exists.
 
+## November 2026 corpora (added 5 December 2026)
+
+For the December 2026 update every corpus was rebuilt on a new window, 10 November to
+3 December 2026 (tag `2026-11`), after the release of every model scored. The three builders
+above take `--start/--end/--tag`. Hansard's November slice ends on 19 November because the
+API rate-limited the builder after that date.
+
+Five further public corpora were added to test how much a model-vs-model gap depends on the
+text. They are **not** human by provenance and are never used for the leaderboard:
+
+| Label | Source | Sampling | Builder |
+|---|---|---|---|
+| `arxiv` | arXiv abstracts, first versions, 12 categories | all in window, shuffled, 1 MB | `data/prose_mixed.py` |
+| `code_linux` | torvalds/linux | random non-merge, non-bot commits in window, 1 MB | `data/code_repos.py` |
+| `code_cpython` | python/cpython | same | same |
+| `code_rust` | rust-lang/rust | same | same |
+| `code_transformers` | huggingface/transformers | same | same |
+| `code_vscode` | microsoft/vscode | same | same |
+
+Each code document is a commit message plus its diff, with the same filters as the Gentoo
+builder. `ai_trailer` on each document records whether the commit message carries an explicit
+AI-assistance tag (Assisted-by, or Co-authored-by an AI tool). In the November slices that
+share is 4% (Linux), under 1% (Rust), 14% (CPython), 26% (Transformers) and 92% (VS Code).
+It is a lower bound: no tag does not mean human-written.
+
+Gentoo (`code_gentoo`) was scored on the November window as well but is excluded from the
+headline figures: of 451 sampled commits, 190 are one-line "stabilize" keyword changes and
+most of the rest add a new version of an existing package recipe, a near-copy of a file the
+models have already seen.
+
 ## Private slices
 
 Alongside the public slices, the study scores a small number of **private**

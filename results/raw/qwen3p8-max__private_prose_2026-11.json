@@ -1,0 +1,13 @@
+{
+ "model": "qwen3p8-max",
+ "slice": "private_prose_2026-11",
+ "bpb": 0.7406973531046507,
+ "total_bits": 67716.03341553337,
+ "total_bytes": 91422,
+ "total_tokens": 19444,
+ "n_docs": 37,
+ "chunks_scored": 38,
+ "chunks_failed": 0,
+ "provider": "fireworks",
+ "scored_at": "2026-12-05"
+}

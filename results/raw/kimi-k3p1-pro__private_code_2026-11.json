@@ -1,0 +1,13 @@
+{
+ "model": "kimi-k3p1-pro",
+ "slice": "private_code_2026-11",
+ "bpb": 0.2997639562139578,
+ "total_bits": 285846.81501881237,
+ "total_bytes": 953573,
+ "total_tokens": 336423,
+ "n_docs": 247,
+ "chunks_scored": 270,
+ "chunks_failed": 0,
+ "provider": "fireworks",
+ "scored_at": "2026-12-05"
+}

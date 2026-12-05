@@ -1,0 +1,13 @@
+{
+ "model": "vllm--Qwen3.5-4B-Base",
+ "slice": "private_code_2026-11",
+ "bpb": 0.5078071239637154,
+ "total_bits": 484231.162619452,
+ "total_bytes": 953573,
+ "total_tokens": 381806,
+ "n_docs": 247,
+ "chunks_scored": 270,
+ "chunks_failed": 0,
+ "provider": "vllm",
+ "scored_at": "2026-12-05"
+}

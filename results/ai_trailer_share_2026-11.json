@@ -1,0 +1,22 @@
+{
+  "code_linux": {
+    "n": 311,
+    "ai_tagged": 12
+  },
+  "code_rust": {
+    "n": 206,
+    "ai_tagged": 1
+  },
+  "code_cpython": {
+    "n": 175,
+    "ai_tagged": 25
+  },
+  "code_transformers": {
+    "n": 135,
+    "ai_tagged": 35
+  },
+  "code_vscode": {
+    "n": 76,
+    "ai_tagged": 70
+  }
+}

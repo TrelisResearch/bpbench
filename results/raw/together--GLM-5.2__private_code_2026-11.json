@@ -1,0 +1,13 @@
+{
+ "model": "together--GLM-5.2",
+ "slice": "private_code_2026-11",
+ "bpb": 0.3558783920573035,
+ "total_bits": 339356.02594925906,
+ "total_bytes": 953573,
+ "total_tokens": 342923,
+ "n_docs": 247,
+ "chunks_scored": 270,
+ "chunks_failed": 0,
+ "provider": "together",
+ "scored_at": "2026-12-05"
+}

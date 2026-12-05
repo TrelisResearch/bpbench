@@ -1,0 +1,13 @@
+{
+ "model": "glm-5p3",
+ "slice": "private_prose_2026-11",
+ "bpb": 0.7742842831598901,
+ "total_bits": 70786.61773504347,
+ "total_bytes": 91422,
+ "total_tokens": 18744,
+ "n_docs": 37,
+ "chunks_scored": 38,
+ "chunks_failed": 0,
+ "provider": "fireworks",
+ "scored_at": "2026-12-05"
+}
