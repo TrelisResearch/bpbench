@@ -66,7 +66,8 @@ def score_chunk(model: str, chunk: str, api_url: str = DEFAULT_API_URL,
             api_url,
             data=body,
             headers={
-                "Authorization": f"Bearer {os.environ[key_env]}",
+                # --key-env NONE: local unauthenticated endpoint (vLLM via SSH tunnel)
+                **({} if key_env == "NONE" else {"Authorization": f"Bearer {os.environ[key_env]}"}),
                 "Content-Type": "application/json",
                 "User-Agent": "pretrain-bpb/0.1",
             },
@@ -85,8 +86,22 @@ def score_chunk(model: str, chunk: str, api_url: str = DEFAULT_API_URL,
                 tokens = lp["tokens"][1:-1]
                 logprobs = lp["token_logprobs"][1:-1]
                 scored = [(t, l) for t, l in zip(tokens, logprobs) if l is not None]
+            # Providers fail silently in two ways, both of which would report a
+            # false near-zero BPB: no prompt logprobs at all (only the generated
+            # token comes back), or placeholder 0.0 values for most prompt tokens.
+            if not scored:
+                raise RuntimeError(f"{model}: provider returned no prompt logprobs")
+            if sum(value == 0.0 for _, value in scored) > 0.5 * len(scored):
+                raise RuntimeError(
+                    f"{model}: provider returned placeholder 0.0 prompt logprobs; "
+                    "refusing to report false BPB=0"
+                )
             bits = -sum(l for _, l in scored) / math.log(2)
-            n_bytes = sum(len(t.encode("utf-8", errors="replace")) for t, _ in scored)
+            # Byte denominator from the raw text, NOT summed token strings: vLLM
+            # surfaces the SentencePiece marker (3 bytes) for a space on some
+            # tokenizers, inflating summed-token bytes ~1.35x. len(chunk) covers
+            # the scored span minus token 0 (negligible, and tokenizer-agnostic).
+            n_bytes = len(chunk.encode("utf-8"))
             return {"bits": bits, "bytes": n_bytes, "tokens": len(scored)}
         except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError,
                 http.client.HTTPException, json.JSONDecodeError) as e:
@@ -110,31 +125,41 @@ def score_slice(model: str, slice_path: Path, api_url: str = DEFAULT_API_URL,
         return cached
 
     docs = [json.loads(line) for line in slice_path.open()]
-    chunks = [c for d in docs for c in chunk_document(d["text"])]
+    chunks = [(di, c) for di, d in enumerate(docs) for c in chunk_document(d["text"])]
     print(f"  {model} x {slice_name}: {len(docs)} docs, {len(chunks)} chunks")
 
-    results, failures = [], 0
+    # Accumulate per document so a CI can be bootstrapped over documents
+    # (the independent sampling unit), not just a slice-level point estimate.
+    per_doc: dict[int, dict] = {}
+    failures = 0
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
-        futures = {pool.submit(score_chunk, model, c, api_url, key_env, provider): i for i, c in enumerate(chunks)}
+        futures = {pool.submit(score_chunk, model, c, api_url, key_env, provider): di
+                   for di, c in chunks}
         for n, fut in enumerate(as_completed(futures), 1):
+            di = futures[fut]
             try:
-                results.append(fut.result())
+                r = fut.result()
+                acc = per_doc.setdefault(di, {"bits": 0.0, "bytes": 0, "tokens": 0})
+                acc["bits"] += r["bits"]; acc["bytes"] += r["bytes"]; acc["tokens"] += r["tokens"]
             except RuntimeError as e:
                 failures += 1
                 print(f"    chunk failed: {e}", file=sys.stderr)
             if n % 50 == 0:
                 print(f"    {n}/{len(chunks)} chunks")
 
-    total_bits = sum(r["bits"] for r in results)
-    total_bytes = sum(r["bytes"] for r in results)
+    doc_list = [per_doc[i] for i in sorted(per_doc)]
+    total_bits = sum(v["bits"] for v in doc_list)
+    total_bytes = sum(v["bytes"] for v in doc_list)
     summary = {
         "model": label or model,
         "slice": slice_name,
         "bpb": total_bits / total_bytes,
         "total_bits": total_bits,
         "total_bytes": total_bytes,
-        "total_tokens": sum(r["tokens"] for r in results),
-        "chunks_scored": len(results),
+        "total_tokens": sum(v["tokens"] for v in doc_list),
+        "n_docs": len(doc_list),
+        "per_doc": [{"bits": v["bits"], "bytes": v["bytes"]} for v in doc_list],
+        "chunks_scored": len(chunks) - failures,
         "chunks_failed": failures,
         "provider": provider,
         "scored_at": time.strftime("%Y-%m-%d"),

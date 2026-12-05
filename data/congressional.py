@@ -74,7 +74,7 @@ TARGET_CHUNK_CHARS = 8_000
 TARGET_BYTES = 2_000_000  # ~2 MB target for the final slice
 
 HEADERS = {
-    "User-Agent": "pretrain-bpb-research-slice/1.0 (contact: ronan@trelis.com)",
+    "User-Agent": "pretrain-bpb-research-slice/1.0",
 }
 
 session = requests.Session()
@@ -608,7 +608,21 @@ def quality_check(docs: list[dict], total_bytes: int, per_date: dict[str, int]) 
         print(d["text"][:300])
 
 
+
+def _parse_window():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--start", default=None, help="YYYY-MM-DD (default: July 2026 window)")
+    ap.add_argument("--end", default=None, help="YYYY-MM-DD inclusive")
+    ap.add_argument("--tag", default="2026-07", help="slice filename suffix")
+    a = ap.parse_args()
+    return (Date.fromisoformat(a.start) if a.start else None,
+            Date.fromisoformat(a.end) if a.end else None, a.tag)
+
 def main():
+    global START_DATE, END_DATE
+    start, end, tag = _parse_window()
+    START_DATE, END_DATE = start or START_DATE, end or END_DATE
     random.seed(0)
     print(f"Building Congressional Record slice for {START_DATE} .. {END_DATE}")
     # Process the full primary window without an early stop: the post-chunk
@@ -623,10 +637,10 @@ def main():
         print(
             f"\nPrimary window ({START_DATE}..{END_DATE}) yielded only "
             f"{total} bytes after leakage filtering (<{TARGET_BYTES}); "
-            f"extending window backward into June 2026."
+            f"extending window backward up to 30 days."
         )
         extend_end = START_DATE - timedelta(days=1)
-        extend_start = Date(2026, 6, 1)
+        extend_start = Date(2026, 6, 1) if tag == "2026-07" else START_DATE - timedelta(days=30)
         extend_dates = list(daterange(extend_start, extend_end))
         extend_dates.reverse()  # walk backward from just before the primary window
         extra_docs, extra_per_date, total = build_slice_over_dates(
@@ -639,7 +653,7 @@ def main():
     raw_bytes = sum(len(d["text"].encode("utf-8")) for d in docs)
     print(f"\nCollected: {len(docs)} docs, {raw_bytes} bytes ({raw_bytes/1024/1024:.2f} MB)")
 
-    out_path = OUT_DIR / "congressional_2026-07.jsonl"
+    out_path = OUT_DIR / f"congressional_{tag}.jsonl"
     total_bytes = write_jsonl(docs, out_path)
     print(f"\nWrote {len(docs)} docs, {total_bytes} bytes ({total_bytes/1024/1024:.2f} MB) to {out_path}")
     quality_check(docs, total_bytes, per_date)

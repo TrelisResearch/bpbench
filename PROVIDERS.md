@@ -82,6 +82,15 @@ For open models no serverless host exposes with logprobs (e.g. Poolside Laguna, 
 One pod serves **both endpoints**: `/v1/completions` (true BPB via echo+logprobs; completions-
 channel sampling) and `/v1/chat/completions` (chat-channel sampling, model's own template).
 
+> **Update 5 December 2026.** RunPod's REST API moved: `rest.runpod.io/v1` no longer resolves;
+> use `https://api.runpod.io/v2` (different schema; see `runpod/pod_v2.py`, which also replaces
+> the manual host-driver check below with `minCudaVersion`). `runpod/run_chain.py` now automates
+> steps 3–9 for a list of models. New gotchas it handles: set `VLLM_USE_FLASHINFER_SAMPLER=0`
+> (the sampler's JIT build fails on the stock pytorch image); a vLLM started in the background
+> ignores SIGINT, so fall back to SIGTERM after a full load; Hugging Face keeps weights in a
+> shared `hub/blobs` store, so removing one `models--<id>` directory frees nothing — clear the
+> whole hub directory between models or the disk fills.
+
 **Working procedure** (each step burned us once — don't improvise):
 0. **Check the host driver FIRST**: `nvidia-smi | grep "CUDA Version"` right after SSH works.
    Modern vLLM pulls torch built for CUDA 13.0 — a 12.8-driver host dies with "NVIDIA driver

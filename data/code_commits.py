@@ -8,7 +8,8 @@ work (ICSE 2025: detectors "perform poorly and lack generalizability"), so we
 draw only from projects whose contribution *policy* forbids AI-authored code.
 
 Usage:
-    uv run data/code_commits.py
+    uv run data/code_commits.py                      # July 2026 window
+    uv run data/code_commits.py --start 2026-11-10 --end 2026-12-03 --tag 2026-11
 
 Clones (shallow, blob-filtered) into tmp/gentoo if not already present, walks
 commits authored in the window 2026-07-01..2026-07-18, and for each surviving
@@ -36,7 +37,7 @@ import random
 import re
 import subprocess
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -303,7 +304,29 @@ def build_slice_for_repo(name: str, cfg: dict, stats: ExclusionStats, byte_budge
     return docs
 
 
+def _apply_window() -> None:
+    """--start/--end/--tag override the July 2026 defaults; a new window uses its
+    own shallow clone so the July clone stays untouched."""
+    import argparse
+    global WINDOW_START, WINDOW_END, SHALLOW_SINCE, OUT_PATH
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--start", default=None)
+    ap.add_argument("--end", default=None)
+    ap.add_argument("--tag", default="2026-07")
+    a = ap.parse_args()
+    if a.start:
+        WINDOW_START = date.fromisoformat(a.start)
+        SHALLOW_SINCE = (WINDOW_START - timedelta(days=6)).isoformat()
+    if a.end:
+        WINDOW_END = date.fromisoformat(a.end)
+    if a.tag != "2026-07":
+        for cfg in SOURCES.values():
+            cfg["clone_dir"] = Path(f"{cfg['clone_dir']}_{a.tag}")
+    OUT_PATH = OUT_DIR / f"code_gentoo_{a.tag}.jsonl"
+
+
 def main() -> None:
+    _apply_window()
     for name, cfg in SOURCES.items():
         ensure_clone(name, cfg)
 

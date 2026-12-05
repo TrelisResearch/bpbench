@@ -1,0 +1,83 @@
+{
+  "anchor": "together--GLM-5.2",
+  "ratios": {
+    "kimi-k3": {
+      "hansard": 0.8812800829749926,
+      "congressional": 0.8687993521748613,
+      "private_prose": 0.8647672214056251,
+      "arxiv": 0.8514091587285171,
+      "private_code": 0.8497095619082465,
+      "code_linux": 0.8421563838009144,
+      "code_cpython": 0.7899969911166158,
+      "code_rust": 0.7693169780459816,
+      "code_transformers": 0.7880120845417803,
+      "code_vscode": 0.8321832556369768,
+      "code_gentoo": 0.6355912682407296
+    },
+    "qwen4-max": {
+      "hansard": 0.9298786013746937,
+      "congressional": 0.9245056413065375,
+      "private_prose": 0.88300181129243,
+      "arxiv": 0.8538807798965729,
+      "private_code": 0.8815741516522247,
+      "code_linux": 0.7998642884041709,
+      "code_cpython": 0.7932875390299671,
+      "code_rust": 0.7859241469257134,
+      "code_transformers": 0.7751456361348797,
+      "code_vscode": 0.8044893424568503,
+      "code_gentoo": 0.7008600652053922
+    },
+    "qwen3p8-max": {
+      "hansard": 0.9635336558544682,
+      "congressional": 0.968081749496614,
+      "private_prose": 0.9488699940360722,
+      "arxiv": 0.9011302735540948,
+      "private_code": 0.9583045906010204,
+      "code_linux": 0.9272651564760367,
+      "code_cpython": 0.8641077061680001,
+      "code_rust": 0.9089523179216168,
+      "code_transformers": 0.8881601882910332,
+      "code_vscode": 0.9266140228800686,
+      "code_gentoo": 0.9485150615965222
+    },
+    "glm-5p3": {
+      "hansard": 1.0007676749091252,
+      "congressional": 0.9983565471969659,
+      "private_prose": 0.991896514905389,
+      "arxiv": 0.9887124601812026,
+      "private_code": 0.9954375098005352,
+      "code_linux": 0.973660445924588,
+      "code_cpython": 0.9760470409592559,
+      "code_rust": 0.990812388848426,
+      "code_transformers": 0.9774614601310755,
+      "code_vscode": 0.9809052420551281,
+      "code_gentoo": 0.9645648493586275
+    },
+    "minimax-m3": {
+      "hansard": 1.0944389010698716,
+      "congressional": 1.031910713531987,
+      "private_prose": 1.0479216338923716,
+      "arxiv": 1.0243181513965263,
+      "private_code": 1.188801360326057,
+      "code_linux": 1.2465195245513445,
+      "code_cpython": 1.3123284481349313,
+      "code_rust": 1.4078638465265592,
+      "code_transformers": 1.2117183496991222,
+      "code_vscode": 1.1777637398201741,
+      "code_gentoo": 1.3365649003038396
+    },
+    "together--Inkling": {
+      "hansard": 1.0272620755146054,
+      "congressional": 1.0329903886412772,
+      "private_prose": 1.0479136463382772,
+      "arxiv": 1.0287225514421696,
+      "private_code": 1.117377753775424,
+      "code_linux": 1.0853307009381599,
+      "code_cpython": 1.1450594198886492,
+      "code_rust": 1.1101205200606317,
+      "code_transformers": 1.0967745885321254,
+      "code_vscode": 1.101796374296985,
+      "code_gentoo": 1.2160048210788907
+    }
+  }
+}

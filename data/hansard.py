@@ -62,7 +62,7 @@ MAX_DOC_CHARS = 20_000
 TARGET_BYTES = 2_000_000  # ~2 MB target for the final slice (raw pull is larger; subsample)
 
 HEADERS = {
-    "User-Agent": "pretrain-bpb-research-slice/1.0 (contact: ronan@trelis.com)",
+    "User-Agent": "pretrain-bpb-research-slice/1.0",
     "Accept": "application/json",
 }
 
@@ -354,7 +354,21 @@ def quality_check(docs: list[dict], total_bytes: int) -> None:
     print(f"Docs mentioning both 'Ayes' and 'Noes' (possible division text): {len(division_hits)} {division_hits[:5]}")
 
 
+
+def _parse_window():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--start", default=None, help="YYYY-MM-DD (default: July 2026 window)")
+    ap.add_argument("--end", default=None, help="YYYY-MM-DD inclusive")
+    ap.add_argument("--tag", default="2026-07", help="slice filename suffix")
+    a = ap.parse_args()
+    return (Date.fromisoformat(a.start) if a.start else None,
+            Date.fromisoformat(a.end) if a.end else None, a.tag)
+
 def main():
+    global START_DATE, END_DATE
+    start, end, tag = _parse_window()
+    START_DATE, END_DATE = start or START_DATE, end or END_DATE
     random.seed(0)
     print(f"Building Hansard slice for {START_DATE} .. {END_DATE}")
     docs = build_slice()
@@ -363,7 +377,7 @@ def main():
     docs = subsample_to_target(docs, TARGET_BYTES)
     print(f"Subsampled to {len(docs)} docs (~{TARGET_BYTES/1024/1024:.1f} MB target)")
 
-    out_path = OUT_DIR / "hansard_2026-07.jsonl"
+    out_path = OUT_DIR / f"hansard_{tag}.jsonl"
     total_bytes = write_jsonl(docs, out_path)
     print(f"\nWrote {len(docs)} docs, {total_bytes} bytes ({total_bytes/1024/1024:.2f} MB) to {out_path}")
     quality_check(docs, total_bytes)
