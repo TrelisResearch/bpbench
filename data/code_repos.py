@@ -48,14 +48,21 @@ AI_TRAILER = re.compile(
     r"|co-authored-by:.*(claude|copilot|codex|cursor|gemini|devin|\bai\b)",
     re.IGNORECASE | re.MULTILINE,
 )
-AI_TOOL = re.compile(r"claude|copilot|codex|cursor|gemini|devin|chatgpt|\bllm\b|\bai\b", re.IGNORECASE)
+# A Co-authored-by line counts only if the NAME is a tool (not "Claude Dupont") or
+# the address is a known bot address (not any ".ai" domain).
+AI_NAME = re.compile(r"^\s*(claude (opus|sonnet|haiku|fable|code)|copilot|codex|cursor|gemini|devin|chatgpt|"
+                     r"opencode|aider)\b", re.IGNORECASE)
+AI_EMAIL = re.compile(r"noreply@anthropic\.com|copilot@users\.noreply\.github\.com|\[bot\]|@localhost|"
+                      r"cursoragent@", re.IGNORECASE)
 
 
 def has_ai_trailer(message: str) -> bool:
     for m in AI_TRAILER.finditer(message):
         line = m.group(0)
-        if line.lower().startswith("co-authored-by:") and not AI_TOOL.search(line):
-            continue  # ordinary human co-author
+        if line.lower().startswith("co-authored-by:"):
+            name, _, email = line.split(":", 1)[1].partition("<")
+            if not (AI_NAME.search(name) or AI_EMAIL.search(email)):
+                continue  # ordinary human co-author
         return True
     return False
 

@@ -58,7 +58,12 @@ def log(msg):
 
 
 def ssh(cmd, check=False):
-    r = subprocess.run(SSH + [cmd], capture_output=True, text=True, timeout=120)
+    try:
+        r = subprocess.run(SSH + [cmd], capture_output=True, text=True, timeout=120)
+    except subprocess.TimeoutExpired:
+        if check:
+            raise
+        return ""
     if check and r.returncode != 0:
         raise RuntimeError(f"ssh failed: {r.stderr[:300]}")
     return r.stdout.strip()
@@ -84,8 +89,13 @@ def healthy(label=None):
 
 
 def gpu_mib():
+    """GPU memory in use, or None if the reading failed (ssh hiccup): never treat
+    an unknown reading as a free GPU."""
     out = ssh("nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits")
-    return int(out.split()[0]) if out else -1
+    try:
+        return int(out.split()[0])
+    except (IndexError, ValueError):
+        return None
 
 
 def stop_vllm():
@@ -96,7 +106,8 @@ def stop_vllm():
         ssh(f"pkill -{sig} -f '[v]llm serve' || true")
         for _ in range(waits):
             time.sleep(5)
-            if gpu_mib() < 500:
+            used = gpu_mib()
+            if used is not None and used < 500:
                 return True
     return False
 
@@ -111,9 +122,13 @@ time.sleep(4)
 if tunnel.poll() is not None:
     sys.exit(f"SSH tunnel failed to bind local port {a.local_port}")
 try:
-    if gpu_mib() >= 500 or healthy():
+    used = gpu_mib()
+    if used is None:
+        sys.exit("could not read GPU memory over ssh — check the pod before starting")
+    if used >= 500 or healthy():
         log("GPU busy at start — stopping leftover vLLM")
-        stop_vllm()
+        if not stop_vllm():
+            sys.exit("GPU did not free — pod needs a relaunch")
     for hf_id, label in MODELS:
         if a.only and label not in a.only:
             continue
